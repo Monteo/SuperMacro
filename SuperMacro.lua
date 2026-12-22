@@ -72,16 +72,19 @@ function SuperMacroFrame_OnShow()
 
 	SuperMacroFrame:ClearAllPoints()
 	if SuperMacroFrame.savedPoint then
-		SuperMacroFrame:SetPoint("TOPLEFT", nil, "TOPLEFT", SuperMacroFrame.savedPoint.x, SuperMacroFrame.savedPoint.y)
+		SuperMacroFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", SuperMacroFrame.savedPoint.x, SuperMacroFrame.savedPoint.y)
 	else
 		local y = (math.floor(UIParent:GetTop()) - SuperMacroFrame:GetHeight()) / 2
-		SuperMacroFrame:SetPoint("TOPLEFT", nil, "TOPLEFT", 0, -y)
+		SuperMacroFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, -y)
 	end
 end
 
 function SuperMacroFrame_OnHide()
-	SuperMacroFrame.savedPoint = {}
-	_, _, _, SuperMacroFrame.savedPoint.x, SuperMacroFrame.savedPoint.y  = SuperMacroFrame:GetPoint()
+	-- Don't use GetPoint() here: the 1.12 client can crash in it when the frame is anchored to the screen (nil)
+	local x, y = SuperMacroFrame:GetLeft(), SuperMacroFrame:GetTop()
+	if x and y then
+		SuperMacroFrame.savedPoint = { x = x, y = y }
+	end
 
 	SuperMacroPopupFrame:Hide();
 	SuperMacroOptionsFrame:Hide()
